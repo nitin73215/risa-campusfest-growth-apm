@@ -1,0 +1,15 @@
+PASS external population and dedup
+PASS baseline + increments
+PASS arbitrary input
+PASS campaign ID
+PASS campaign comparison
+PASS historical rank and follow-up
+PASS named what-if
+PASS date filtered source rows
+PASS unknown
+PASS task proposal and task list
+PASS live edits and gates
+11 tests passed
+
+PDF: 3 pages, rendered and visually inspected.
+Browser test: blocked by administrator at navigation; no end-to-end result.

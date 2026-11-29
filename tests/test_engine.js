@@ -1,0 +1,12 @@
+const assert=require('node:assert/strict'),E=require('../demo/engine.js'),s=require('../demo/seed-data.json');let count=0;function check(n,f){f();console.log('PASS '+n);count++}let c={};const q=x=>E.query(s,x,c).text;
+check('external population and dedup',()=>{assert.equal(s.history.registrations,2800);assert.equal(new Set(s.admittedRows.map(r=>r[2])).size,2050);assert.equal(s.admittedRows.length,3270)});
+check('baseline + increments',()=>{assert.equal(E.total(s,'spend'),400000);assert.equal(E.total(s,'attendees'),3000);assert.equal(E.total(s,'registrations'),4117);assert.equal(E.inc(s,'spend'),126000)});
+check('arbitrary input',()=>assert.match(q('How many attendees from 5,000 registrations?'),/3,661/));
+check('campaign ID',()=>assert.match(q('How many registrations did C02 get?'),/680/));
+check('campaign comparison',()=>{let a=q('Compare Paid Social and Organic Search');assert.match(a,/C02/);assert.match(a,/C06/)});
+check('historical rank and follow-up',()=>{assert.match(q('Which campaign has highest show-up rate?'),/C04 College Partnerships: show-up rate 85.6%/);assert.match(q('What about its cost?'),/31,000/)});
+check('named what-if',()=>assert.match(q('What if I add 100 registrations to Paid Social?'),/50 additional attendees/));
+check('date filtered source rows',()=>assert.match(q('How much did C02 spend in March?'),/33,600/));
+check('unknown',()=>assert.match(q('What is the age group distribution?'),/Insufficient evidence/));
+check('task proposal and task list',()=>{assert.match(q('Current open tasks'),/5 matching tasks/);assert.equal(E.query(s,'Create a task to review P2',c).pending.title,'review P2')});
+check('live edits and gates',()=>{let x=structuredClone(s);x.plan[0].spend+=1000;assert.equal(E.total(x,'spend'),401000);assert.match(E.query(x,'What is the budget?').text,/4,01,000/);x.plan[0].actual={spend:20000,registrations:100,attendees:50,starts:150};assert.match(E.decision(x.plan[0],x),/STOP/);assert.match(E.query(x,'P1 actual spend').text,/20,000/)});console.log(count+' tests passed');
